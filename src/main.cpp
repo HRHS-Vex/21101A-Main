@@ -1,5 +1,7 @@
 #include "main.h"
 
+bool initM = false;
+
 /**
  * A callback function for LLEMU's center button.
  *
@@ -23,10 +25,31 @@ void on_center_button() {
  * to keep execution time for this mode under a few seconds.
  */
 void initialize() {
-	pros::lcd::initialize();
-	pros::lcd::set_text(1, "Hello PROS User!");
 
+
+	pros::lcd::initialize();
+	pros::lcd::set_text(1, "one little pigeeeaon sitting in tree...");
+	pros::lcd::set_text(2, "THE REST GOT SHOT BY KFC");
 	pros::lcd::register_btn1_cb(on_center_button);
+
+	// Motor port values
+	const int Intake_A = 16;
+	const int Intake_B = 8;
+	const int visionSensor = 5;
+
+	// config
+	pros::Controller master(pros::E_CONTROLLER_MASTER);
+	pros::MotorGroup left_mg({1, 2});
+	pros::MotorGroup right_mg({9, 10});  
+	pros::MotorGroup intake({Intake_A, Intake_B});
+	pros:Vision vision(visionSensor);
+
+	
+
+
+
+	initM = true;
+
 }
 
 /**
@@ -75,19 +98,10 @@ void autonomous() {}
  */
 void opcontrol() {
 
-	// Motor port values
-
-	const int Intake_A = 16;
-	const int Intake_B = 8;
-
-
-
-	// config
-	pros::Controller master(pros::E_CONTROLLER_MASTER);
-	pros::MotorGroup left_mg({1, 2});
-	pros::MotorGroup right_mg({9, 10});  
-	pros::MotorGroup intake({Intake_A, Intake_B});
-
+	if (initM == false) {
+		initialize();
+		initM = true;
+	}
 
 
 	// Main
@@ -97,7 +111,7 @@ void opcontrol() {
 		pros::lcd::print(0, "%d %d %d", (pros::lcd::read_buttons() & LCD_BTN_LEFT) >> 2,
 		                 (pros::lcd::read_buttons() & LCD_BTN_CENTER) >> 1,
 		                 (pros::lcd::read_buttons() & LCD_BTN_RIGHT) >> 0);
-						 pros::lcd::set_text(1, "NEW TURN TEST V7");  // Prints status of the emulated screen LCDs
+						 pros::lcd::set_text(4, "NEW NEW TURN TEST V7");  // Prints status of the emulated screen LCDs
 
 
 
@@ -106,8 +120,8 @@ void opcontrol() {
 		int turn = -master.get_analog(ANALOG_RIGHT_X);  // making this negative fixed the turn issue; I kinda tried this earlier but didn't save file so overlookd it :/
 
 		if (dir == 0 && turn == 0) { // drive/break system
-			left_mg.brake();
-			right_mg.brake();
+			left_mg.move_velocity(0);
+			right_mg.move_velocity(0);
 		}
 		else {
 			left_mg.move((turn + dir));
