@@ -42,11 +42,7 @@ void initialize() {
 	pros::MotorGroup left_mg({1, 2});
 	pros::MotorGroup right_mg({9, 10});  
 	pros::MotorGroup intake({Intake_A, Intake_B});
-	pros:Vision vision(visionSensor);
-
-	
-
-
+	pros::Vision vision(visionSensor);
 
 	initM = true;
 
@@ -103,6 +99,19 @@ void opcontrol() {
 		initM = true;
 	}
 
+
+	const int Intake_A = 16;
+	const int Intake_B = 8;
+	const int visionSensor = 5;
+
+	// config
+	pros::Controller master(pros::E_CONTROLLER_MASTER);
+	pros::MotorGroup left_mg({1, 2});
+	pros::MotorGroup right_mg({9, 10});  
+	pros::MotorGroup intake({Intake_A, Intake_B});
+	pros::Vision vision(visionSensor);
+
+	initM = true;
 
 	// Main
 	while (true) {
